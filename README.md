@@ -32,7 +32,7 @@ In **Configuration**, enter your API URL, choose a model, and select an authenti
 
 For [Jev](https://docs.typesafe.ai/api), use `https://api.typesafe.ai`, select `jev-latest`, and choose Bearer authentication. Enter your TypeSafe key in **Password / API key**.
 
-In **Compose a request**, describe a situation and add yes/no, choice, or score questions. Score questions allow up to 26 levels. Edit the request using the form or JSON, then view the response in Easy or JSON mode. State and instructions can be plain text or JSON objects and arrays. Criteria entered on the form are sent as plain text. Criteria already written in the JSON are left as written.
+In **Compose a request**, describe a situation and add yes/no, choice, or score questions. Score questions allow 2 to 10 levels, lowest first. Edit the request using the form or JSON, then view the response in Easy or JSON mode. State and instructions can be plain text or JSON objects and arrays. Criteria entered on the form are sent as plain text. Criteria already written in the JSON are left as written.
 
 When the selected model can read images, you can attach PNG, JPEG, or WebP files by dropping them in or choosing them. Clef, Clef Flash, and Ollama models that report vision show the image control. Thumbnails show the files, and you can reorder or remove them. The images are sent with the state. Ollama receives raw base64. Clef and Clef Flash on Workers AI receive data URIs. Attached images must fit in a 32 MB request. Workers AI also limits Clef and Clef Flash to 4 images and a 13 MB body.
 
@@ -48,13 +48,9 @@ For [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/), choo
 
 For local [Ollama](https://ollama.com), the default URL is `http://localhost:11434`. Choose None if your server does not require credentials. The app loads decision-capable models from `GET /api/tags` (automatically detecting vision capabilities) and uses `GET /v1/models` for Jev and Bearer connections. Decision requests default to `/v1/systemone`.
 
-Install a decision-capable model on your Ollama server, such as:
+Install a decision-capable model on your Ollama server. Configuration lists every installed model whose `/api/tags` entry includes `decision`, and shows the image control when that entry also includes `vision`. Current examples include `d3`, `d1`, `autotrust-jev`, `pplx-decider`, `clef`, and `clef-flash` for vision, and `kev`, `strands-decider`, `nimble`, `nimble-v3`, `tev1`, and `laya` for text. `clef:cloud` runs through a local server that is signed in to Ollama. `d1-omni` can also take one WAV clip in `images`; the app attaches PNG, JPEG, and WebP only.
 
-- `nimble`
-- `tev1`
-- `clef` (vision-capable)
-- `clef-flash` (vision-capable)
-- `laya`
+Thinking and tools labels on the Ollama library apply to chat and generate. `/v1/systemone` does not accept tools or generation controls, so those labels do not change the request.
 
 ![A decision request and its response in Clef Airy Decisions API Tester.](docs/run.jpg)
 
@@ -163,7 +159,9 @@ The installer is written to `nativephp/electron/dist` as `*-setup.exe`. Windows 
 
 The customized Electron source lives in `nativephp/electron`. It includes signing configuration and the code that generates each installation's Laravel key. It does not include signing certificates, private keys, or local credentials.
 
-After updating `nativephp/desktop`, manually compare `vendor/nativephp/desktop/resources/electron` with `nativephp/electron` and merge the relevant upstream changes. Keep the app's signing configuration, per-installation Laravel key, runtime cache paths, plugin build scripts, and Electron 42 dependency versions. Do not overwrite the customized shell with `native:install --publish`.
+After updating `nativephp/desktop`, manually compare `vendor/nativephp/desktop/resources/electron` with `nativephp/electron` and merge the relevant upstream changes. Keep the app's signing configuration, per-installation Laravel key, runtime cache paths, plugin build scripts, and Electron 42 dependency versions. The 2.5 shell's event signing is already merged. Leave the Electron 44 clipboard and `safeStorage` rewrites until Electron itself moves past 42. Do not overwrite the customized shell with `native:install --publish`.
+
+PHP binaries are downloaded from NativePHP's R2 into `nativephp/binaries` during `native:build`. `nativephp/php-bin` is no longer installed.
 
 ```bash
 cd nativephp/electron
