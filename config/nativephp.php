@@ -206,26 +206,11 @@ return [
     ],
 
     /**
-     * A Windows build clears this machine's unpacked PHP and leaves php.exe.
-     * The next native:build needs the Mac binary named php.
+     * NativePHP 2.4 downloads the PHP binary for each build into
+     * nativephp/binaries. The old postbuild restored a Mac binary from
+     * nativephp/php-bin after a Windows build unpacked php.exe over it.
      */
     'postbuild' => [
-        <<<'SH'
-        if [ "$(uname -s)" != Darwin ]; then exit 0; fi
-        case "$(uname -m)" in
-          arm64|aarch64) arch=arm64 ;;
-          x86_64) arch=x64 ;;
-          *) exit 0 ;;
-        esac
-        ver=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
-        zip="vendor/nativephp/php-bin/bin/mac/${arch}/php-${ver}.zip"
-        dest="vendor/nativephp/desktop/resources/build/php"
-        [ -f "$zip" ] || exit 0
-        mkdir -p "$dest"
-        unzip -qo -j "$zip" -d "$dest"
-        chmod 755 "$dest/php"
-        rm -f "$dest/php.exe"
-        SH,
     ],
 
     /**

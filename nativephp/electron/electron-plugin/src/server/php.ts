@@ -10,6 +10,7 @@ import getPort, { portNumbers } from 'get-port';
 import { createServer } from 'net';
 import { join } from 'path';
 import { promisify } from 'util';
+import { configureSigning } from './nativeEventSignature.js';
 import { ProcessResult } from './ProcessResult.js';
 import state from './state.js';
 
@@ -305,6 +306,7 @@ interface EnvironmentVariables {
     NATIVEPHP_API_URL?: string;
     NATIVEPHP_RUNNING: string;
     NATIVEPHP_SECRET?: string;
+    NATIVEPHP_EVENTS_SIGNED?: string;
     NATIVEPHP_USER_HOME_PATH: string;
     NATIVEPHP_APP_DATA_PATH: string;
     NATIVEPHP_USER_DATA_PATH: string;
@@ -355,6 +357,14 @@ function getDefaultEnvironmentVariables(secret?: string, apiPort?: number): Envi
     if (secret && apiPort) {
         variables.NATIVEPHP_API_URL = `http://127.0.0.1:${apiPort}/api/`;
         variables.NATIVEPHP_SECRET = secret;
+    }
+
+    // Tell PHP to enforce native-event signatures, but only once we have a key
+    // to sign them with. Without a key we leave this off and the endpoint keeps
+    // accepting events as before, rather than rejecting everything.
+    const appPath = getAppPath();
+    if (appPath && configureSigning(appPath)) {
+        variables.NATIVEPHP_EVENTS_SIGNED = '1';
     }
 
     if (app.isPackaged || runningSecureBuild()) {

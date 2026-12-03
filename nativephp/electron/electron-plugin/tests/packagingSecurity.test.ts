@@ -1,7 +1,8 @@
-import { execFile } from 'child_process';
+import { spawn } from 'child_process';
+import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('child_process', () => ({ execFile: vi.fn() }));
+vi.mock('child_process', () => ({ spawn: vi.fn() }));
 
 const originalArguments = process.argv;
 
@@ -36,6 +37,8 @@ describe('macOS packaging security', () => {
     });
 
     it('waits for PHP preparation before allowing packaging to continue', async () => {
+        const child = new EventEmitter();
+        vi.mocked(spawn).mockReturnValue(child as ReturnType<typeof spawn>);
         const config = await builder();
         let complete = false;
         const pending = config.beforePack({ arch: 3 }).then(() => {
@@ -43,18 +46,18 @@ describe('macOS packaging security', () => {
         });
         await Promise.resolve();
         expect(complete).toBe(false);
-        const callback = vi.mocked(execFile).mock.calls[0].at(-1) as Function;
-        callback(null, { stdout: '', stderr: '' });
+        child.emit('close', 0, null);
         await pending;
         expect(complete).toBe(true);
     });
 
     it('stops packaging when PHP preparation fails', async () => {
+        const child = new EventEmitter();
+        vi.mocked(spawn).mockReturnValue(child as ReturnType<typeof spawn>);
         const config = await builder();
         const pending = config.beforePack({ arch: 3 });
-        const failure = expect(pending).rejects.toThrow('PHP extraction failed');
-        const callback = vi.mocked(execFile).mock.calls[0].at(-1) as Function;
-        callback(new Error('PHP extraction failed'));
+        const failure = expect(pending).rejects.toThrow('php.js failed (exit code 1)');
+        child.emit('close', 1, null);
         await failure;
     });
 });

@@ -1,6 +1,5 @@
-import { execFile } from 'child_process';
+import { spawn } from 'child_process';
 import { join } from 'path';
-import { promisify } from 'util';
 
 const appUrl = process.env.APP_URL;
 const appId = process.env.NATIVEPHP_APP_ID;
@@ -13,7 +12,6 @@ const appCopyright = process.env.NATIVEPHP_APP_COPYRIGHT;
 const deepLinkProtocol = process.env.NATIVEPHP_DEEPLINK_SCHEME;
 const updaterEnabled = process.env.NATIVEPHP_UPDATER_ENABLED === 'true';
 const useDeveloperId = Boolean(process.env.CSC_NAME || process.env.CSC_LINK || process.env.NATIVEPHP_APPLE_TEAM_ID);
-const preparePhp = promisify(execFile);
 const deleteAppDataOnUninstall = process.env.NATIVEPHP_NSIS_DELETE_APP_DATA === 'true';
 
 /*
@@ -110,10 +108,22 @@ export default {
         }
 
         console.log(`  • building php binary - exec php.js --${targetOs} --${arch}`);
-        const result = await preparePhp(process.execPath, ['php.js', `--${targetOs}`, `--${arch}`]);
-        if (result.stdout) {
-            console.log(result.stdout);
-        }
+
+        // electron-builder copies NATIVEPHP_BUILD_PATH into the app as soon as this hook resolves,
+        // so php.js has to have finished unzipping by then. Otherwise the app can ship without a
+        // PHP binary, or with one left over from an earlier build. Rejecting fails the build.
+        await new Promise((resolve, reject) => {
+            const php = spawn(process.execPath, ['php.js', `--${targetOs}`, `--${arch}`], { stdio: 'inherit' });
+
+            php.on('error', reject);
+            php.on('close', (code, signal) => {
+                if (code === 0) {
+                    resolve(undefined);
+                } else {
+                    reject(new Error(`php.js failed (${signal ?? `exit code ${code}`})`));
+                }
+            });
+        });
     },
     afterSign: 'build/notarize.js',
     win: {
