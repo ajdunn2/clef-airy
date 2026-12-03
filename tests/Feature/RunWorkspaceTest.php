@@ -82,7 +82,7 @@ class RunWorkspaceTest extends TestCase
         $this->assertMatchesRegularExpression('/Example #3\s*<\/a>\s*<button[^>]*>\s*Hide examples\s*<\/button>/', $response->getContent());
         $this->assertMatchesRegularExpression('/data-add-question[^>]*>\s*<svg\b[\s\S]*?M22 17a2 2 0 0 1-2 2H6\.828[\s\S]*?<\/svg>\s*Add question<\/button>/', $response->getContent());
         $this->assertMatchesRegularExpression('/Add question<\/button>\s*<button[^>]*data-duplicate-question[^>]*>\s*<svg\b[\s\S]*?M5 7a2 2 0 0 0-2 2v11[\s\S]*?<\/svg>\s*Duplicate<\/button>/', $response->getContent());
-        $this->assertSame(2, preg_match_all('/data-send[^>]*>\s*<svg\b[\s\S]*?M14\.536 21\.686[\s\S]*?<\/svg>\s*<span[^>]*>Send<\/span>/', $response->getContent()));
+        $this->assertSame(2, preg_match_all('/data-send[^>]*>\s*<svg\b[\s\S]*?M10\.03 15\.76[\s\S]*?<\/svg>\s*<span[^>]*>Send<\/span>/', $response->getContent()));
         $this->assertMatchesRegularExpression('/copyRequest[\s\S]*?<svg\b[\s\S]*?M4 16c-1\.1 0-2-\.9-2-2V4[\s\S]*?<\/svg>\s*<span[^>]*>Copy request<\/span>/', $response->getContent());
         $this->assertMatchesRegularExpression('/copyResponse[\s\S]*?<svg\b[\s\S]*?M4 16c-1\.1 0-2-\.9-2-2V4[\s\S]*?<\/svg>\s*<span[^>]*>Copy response<\/span>/', $response->getContent());
         $this->assertMatchesRegularExpression('/x-show="hasResponse"[\s\S]*?data-download-exchange[\s\S]*?<svg\b[\s\S]*?M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4[\s\S]*?<\/svg>\s*<span[^>]*>Download JSON<\/span>/', $response->getContent());
@@ -185,7 +185,7 @@ class RunWorkspaceTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_a_score_question_with_27_levels_is_rejected_before_sending(): void
+    public function test_a_score_question_with_11_levels_is_rejected_before_sending(): void
     {
         Http::preventStrayRequests();
         Http::fake();
@@ -200,21 +200,21 @@ class RunWorkspaceTest extends TestCase
                 'name' => 'severity',
                 'type' => 'score',
                 'instructions' => 'How severe?',
-                'levels' => array_map(fn (int $index): string => 'Level '.$index, range(1, 27)),
+                'levels' => array_map(fn (int $index): string => 'Level '.$index, range(1, 11)),
             ]],
         ])->assertUnprocessable()->assertJsonValidationErrors([
-            'questions.0.levels' => 'Score questions allow at most 26 levels.',
+            'questions.0.levels' => 'Score questions allow at most 10 levels.',
         ]);
 
         Http::assertNothingSent();
     }
 
-    public function test_a_score_question_with_26_levels_is_sent(): void
+    public function test_a_score_question_with_10_levels_is_sent(): void
     {
         Http::preventStrayRequests();
         Http::fake(['http://api.example.test/*' => Http::response('{"ok":true}')]);
         $this->put('/configuration', ['api_url' => 'http://api.example.test']);
-        $levels = array_map(fn (int $index): string => 'Level '.$index, range(1, 26));
+        $levels = array_map(fn (int $index): string => 'Level '.$index, range(1, 10));
 
         $this->postJson('/run', [
             'method' => 'POST',

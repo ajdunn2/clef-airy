@@ -261,6 +261,24 @@ test('JSON already on the page is kept only when it differs from the form', () =
     assert.equal(syncFormToJson(data, customized, true).action, 'keep');
 });
 
+test('a score question with eleven levels is left unchanged', () => {
+    const fields = [
+        ['state', 'Checkout is down.'],
+        ['questions[0][name]', 'severity'],
+        ['questions[0][type]', 'score'],
+        ['questions[0][instructions]', 'How severe?'],
+    ];
+
+    for (let index = 0; index < 11; index += 1) {
+        fields.push([`questions[0][levels][${index}]`, `Level ${index}`]);
+    }
+
+    const result = syncFormToJson(form(fields), '{"state":"keep me"}', false);
+
+    assert.equal(result.action, 'keep');
+    assert.equal(result.message, 'JSON left unchanged. Score questions allow at most 10 levels.');
+});
+
 test('a score question with one level does not write an empty criteria list', () => {
     const result = syncFormToJson(form([
         ['state', 'Checkout is down.'],

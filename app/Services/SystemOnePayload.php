@@ -344,8 +344,8 @@ class SystemOnePayload
             throw new InvalidArgumentException('Score questions need at least two levels, lowest first.');
         }
 
-        if (count($levels) > 26) {
-            throw new InvalidArgumentException('Score questions allow at most 26 levels.');
+        if (count($levels) > 10) {
+            throw new InvalidArgumentException('Score questions allow at most 10 levels.');
         }
 
         return $levels;

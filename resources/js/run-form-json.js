@@ -331,8 +331,8 @@ function criteriaFor(question) {
         return { error: 'Score questions need at least two levels, lowest first.' };
     }
 
-    if (levels.length > 26) {
-        return { error: 'Score questions allow at most 26 levels.' };
+    if (levels.length > 10) {
+        return { error: 'Score questions allow at most 10 levels.' };
     }
 
     return { value: levels };

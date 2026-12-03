@@ -218,7 +218,7 @@ class SavedCallTest extends TestCase
         $this->get('/run')->assertDontSee('Night desk')->assertSee('Removed.');
     }
 
-    public function test_a_bookmark_with_27_score_levels_is_rejected(): void
+    public function test_a_bookmark_with_11_score_levels_is_rejected(): void
     {
         $this->put('/configuration', ['api_url' => 'http://api.example.test']);
 
@@ -232,9 +232,9 @@ class SavedCallTest extends TestCase
                 'name' => 'severity',
                 'type' => 'score',
                 'instructions' => 'How severe?',
-                'levels' => array_map(fn (int $index): string => 'Level '.$index, range(1, 27)),
+                'levels' => array_map(fn (int $index): string => 'Level '.$index, range(1, 11)),
             ]],
-        ])->assertOk()->assertSee('Score questions allow at most 26 levels.');
+        ])->assertOk()->assertSee('Score questions allow at most 10 levels.');
 
         $this->assertDatabaseCount('saved_calls', 0);
     }

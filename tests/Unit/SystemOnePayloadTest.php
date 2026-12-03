@@ -40,22 +40,22 @@ class SystemOnePayloadTest extends TestCase
         $this->assertSame(['{"label":"Low"}', '["High","Immediate"]', 'null'], $body->questions->priority->criteria);
     }
 
-    public function test_a_score_question_with_27_levels_is_rejected(): void
+    public function test_a_score_question_with_11_levels_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Score questions allow at most 26 levels.');
+        $this->expectExceptionMessage('Score questions allow at most 10 levels.');
 
         (new SystemOnePayload)->fromForm('Support needed.', [[
             'name' => 'severity',
             'type' => 'score',
             'instructions' => 'How severe?',
-            'levels' => array_map(fn (int $index): string => 'Level '.$index, range(1, 27)),
+            'levels' => array_map(fn (int $index): string => 'Level '.$index, range(1, 11)),
         ]]);
     }
 
-    public function test_a_score_question_with_26_levels_is_built(): void
+    public function test_a_score_question_with_10_levels_is_built(): void
     {
-        $levels = array_map(fn (int $index): string => 'Level '.$index, range(1, 26));
+        $levels = array_map(fn (int $index): string => 'Level '.$index, range(1, 10));
 
         $body = json_decode((new SystemOnePayload)->fromForm('Support needed.', [[
             'name' => 'severity',
